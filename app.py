@@ -23,16 +23,17 @@ import time
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlsplit, parse_qs, parse_qsl, urlencode
 from urllib.request import Request, urlopen
 
 APP_NAME = "NodeForge — Universal Config Studio"
-VERSION = "6.0.3"
+VERSION = "6.1.0"
 # PyInstaller one-file builds unpack immutable web/assets into _MEIPASS. User data
 # remains beside the executable, never inside the temporary extraction directory.
 RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -141,6 +142,11 @@ COUNTRY_NAMES.update({
     "palestine": "PS", "state of palestine": "PS",
 })
 
+# Compile the complete country-name matcher once; rebuilding hundreds of regexes per label
+# made large subscriptions unnecessarily CPU-heavy. Longest aliases win.
+COUNTRY_NAME_KEYS = tuple(sorted(COUNTRY_NAMES, key=len, reverse=True))
+COUNTRY_NAME_PATTERN = re.compile(r"(?<![a-z])(" + "|".join(re.escape(x) for x in COUNTRY_NAME_KEYS) + r")(?![a-z])", re.IGNORECASE)
+
 
 def ensure_text(value: Any, default: str = "") -> str:
     return value.strip() if isinstance(value, str) else default
@@ -153,6 +159,7 @@ def country_code_to_flag(code: str) -> str:
     return chr(ord(code[0]) + 127397) + chr(ord(code[1]) + 127397)
 
 
+@lru_cache(maxsize=50000)
 def extract_country_flag_from_name(name: str) -> str:
     """Detect an explicit flag, full country name, or clearly-uppercase ISO token.
 
@@ -166,10 +173,9 @@ def extract_country_flag_from_name(name: str) -> str:
     match = re.search(r"[\U0001F1E6-\U0001F1FF]{2}", name)
     if match:
         return match.group(0)
-    lower_name = name.casefold()
-    for country in sorted(COUNTRY_NAMES, key=len, reverse=True):
-        if re.search(r"(?<![a-z])" + re.escape(country) + r"(?![a-z])", lower_name):
-            return country_code_to_flag(COUNTRY_NAMES[country])
+    match_country = COUNTRY_NAME_PATTERN.search(name)
+    if match_country:
+        return country_code_to_flag(COUNTRY_NAMES.get(match_country.group(1).casefold(), ""))
     # ISO abbreviations are considered only when uppercase and token-delimited.
     for token in re.findall(r"(?<![A-Za-z0-9_-])[A-Z]{2}(?![A-Za-z0-9_-])", name):
         # ID is particularly ambiguous in node labels (e.g. "Node-ID-03"); do not guess Indonesia.
@@ -181,6 +187,7 @@ def extract_country_flag_from_name(name: str) -> str:
     return ""
 
 
+@lru_cache(maxsize=50000)
 def protocol_from_link(link: str) -> str:
     scheme = link.strip().split(":", 1)[0].lower() if ":" in link else ""
     label = PROTOCOL_LABELS.get(scheme)
@@ -203,6 +210,7 @@ SECURITY_LABELS = {
 }
 
 
+@lru_cache(maxsize=50000)
 def analyze_connection_scenario(link: str) -> dict:
     """Parse protocol/transport/security metadata without dropping opaque URI parameters."""
     raw_link = (link or "").strip()
@@ -370,6 +378,7 @@ def extract_ss_method(link: str) -> str:
         pass
     return ""
 
+@lru_cache(maxsize=50000)
 def extract_host(link: str) -> str:
     link = link.strip()
     if link.lower().startswith("vmess://"):
@@ -405,6 +414,7 @@ def extract_host(link: str) -> str:
     return ""
 
 
+@lru_cache(maxsize=50000)
 def extract_old_name(link: str) -> str:
     if link.lower().startswith("vmess://"):
         config = decode_vmess(link)
@@ -751,6 +761,68 @@ class GeoIPResolver:
         return results
 
 
+
+def _gregorian_to_jalali(year: int, month: int, day: int) -> Tuple[int, int, int]:
+    """Convert a Gregorian date to the Solar Hijri calendar without third-party packages."""
+    gy, gm, gd = int(year), int(month), int(day)
+    gy -= 1600
+    gm -= 1
+    gd -= 1
+    g_month_days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    g_day_no = 365 * gy + (gy + 3) // 4 - (gy + 99) // 100 + (gy + 399) // 400
+    for index in range(gm):
+        g_day_no += g_month_days[index]
+    if gm > 1 and ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0):
+        g_day_no += 1
+    g_day_no += gd
+    j_day_no = g_day_no - 79
+    j_np = j_day_no // 12053
+    j_day_no %= 12053
+    jy = 979 + 33 * j_np + 4 * (j_day_no // 1461)
+    j_day_no %= 1461
+    if j_day_no >= 366:
+        jy += (j_day_no - 1) // 365
+        j_day_no = (j_day_no - 1) % 365
+    if j_day_no < 186:
+        jm = 1 + j_day_no // 31
+        jd = 1 + j_day_no % 31
+    else:
+        jm = 7 + (j_day_no - 186) // 30
+        jd = 1 + (j_day_no - 186) % 30
+    return jy, jm, jd
+
+
+def format_timestamp(timestamp_format: str, now: Optional[datetime] = None) -> str:
+    """Format the same batch timestamp using standard, Unix, ISO, Jalali or strftime patterns."""
+    dt = now or datetime.now().astimezone()
+    fmt = str(timestamp_format or "%Y%m%d_%H%M%S")
+    if fmt == "unix":
+        return str(int(dt.timestamp()))
+    if fmt == "unix_ms":
+        return str(int(dt.timestamp() * 1000))
+    if fmt in {"iso", "@local_iso"}:
+        return dt.replace(tzinfo=None).isoformat(timespec="seconds")
+    if fmt == "iso_utc":
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    if fmt in {"jalali", "jalali_datetime", "jalali_compact"}:
+        jy, jm, jd = _gregorian_to_jalali(dt.year, dt.month, dt.day)
+        date = f"{jy:04d}-{jm:02d}-{jd:02d}"
+        if fmt == "jalali":
+            return date
+        if fmt == "jalali_compact":
+            return f"{jy:04d}{jm:02d}{jd:02d}_{dt:%H%M%S}"
+        return f"{date}_{dt:%H-%M-%S}"
+    if fmt == "@time12":
+        return dt.strftime("%I-%M-%S_%p")
+    if fmt == "@time24":
+        return dt.strftime("%H-%M-%S")
+    if fmt == "@weekday":
+        return dt.strftime("%A")
+    # %w/%u are not implemented consistently by every Windows C runtime.
+    fmt = re.sub(r"(?<!%)%w", str((dt.weekday() + 1) % 7), fmt)
+    fmt = re.sub(r"(?<!%)%u", str(dt.isoweekday()), fmt)
+    return dt.strftime(fmt)
+
 @dataclass
 class ConfigResult:
     index: int
@@ -981,7 +1053,9 @@ class JobController:
                 stats["geo_skipped"] = len(active)
 
             self._update(phase="renaming", message="Applying names and rebuilding links…", progress=20)
+            batch_timestamp = format_timestamp(timestamp_format) if timestamp_enabled else ""
             to_process = active
+            update_every = max(1, len(to_process) // 180)
             for position, item in enumerate(to_process):
                 self.resume_event.wait()
                 if self.cancel_event.is_set():
@@ -1009,13 +1083,7 @@ class JobController:
                     country_flag = ""
                     if flag_enabled:
                         stats["geo_unknown"] += 1
-                if timestamp_enabled:
-                    try:
-                        stamp = str(int(time.time())) if timestamp_format == "unix" else datetime.now().strftime(timestamp_format)
-                    except Exception:
-                        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                else:
-                    stamp = ""
+                stamp = batch_timestamp
                 label_number = start_num + position
                 base_name = f"{prefix}{label_number}" if prefix else str(label_number)
                 new_name = f"{base_name}_{stamp}" if stamp else base_name
@@ -1034,8 +1102,11 @@ class JobController:
                     item.renamed = item.original
                     stats["failed"] += 1
                 processed = position + 1
-                progress = 20 + int(80 * processed / max(1, len(to_process)))
-                self._update(phase="renaming", processed=processed, progress=progress, message=f"Processed {processed:,}/{len(to_process):,}")
+                # Avoid one lock acquisition + snapshot update per config. For large
+                # subscriptions this cuts thousands of tiny Python/UI synchronizations.
+                if processed % update_every == 0 or processed == len(to_process):
+                    progress = 20 + int(80 * processed / max(1, len(to_process)))
+                    self._update(phase="renaming", processed=processed, progress=progress, message=f"Processed {processed:,}/{len(to_process):,}")
             stats["unknown"] = stats.get("geo_unknown", 0)
             if self.cancel_event.is_set():
                 for item in results:
@@ -1085,21 +1156,35 @@ class GitHubUploader:
     def __init__(self, token: str) -> None:
         self.token = token.strip()
 
-    def _request(self, method: str, url: str, payload: Optional[dict] = None, timeout: int = 15) -> Tuple[int, Any]:
-        headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": f"NodeForge/{VERSION}"}
+    def _request(
+        self, method: str, url: str, payload: Optional[dict] = None, timeout: int = 15,
+        accept: str = "application/vnd.github+json",
+    ) -> Tuple[int, Any]:
+        headers = {
+            "Accept": accept,
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": f"NodeForge/{VERSION}",
+        }
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
-        data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
         if data is not None:
             headers["Content-Type"] = "application/json; charset=utf-8"
         req = Request(url, data=data, headers=headers, method=method)
         try:
             with urlopen(req, timeout=timeout) as response:
-                body = response.read(4_000_000).decode("utf-8", "replace")
-                try:
-                    parsed = json.loads(body) if body else {}
-                except Exception:
+                raw_body = response.read(16 * 1024 * 1024 + 1)
+                if len(raw_body) > 16 * 1024 * 1024:
+                    return response.status, {"message": "GitHub response exceeds the safe 16 MB read limit."}
+                body = raw_body.decode("utf-8", "replace")
+                content_type = str(response.headers.get("Content-Type", "")).casefold()
+                if "application/vnd.github.raw" in accept and "json" not in content_type:
                     parsed = body
+                else:
+                    try:
+                        parsed = json.loads(body) if body else {}
+                    except Exception:
+                        parsed = body
                 return response.status, parsed
         except HTTPError as exc:
             try:
@@ -1114,21 +1199,56 @@ class GitHubUploader:
     @staticmethod
     def _err(status: int, data: Any) -> str:
         detail = data.get("message", "Unknown error") if isinstance(data, dict) else str(data)
+        if status == 401:
+            return (
+                "GitHub authentication failed (HTTP 401): " + str(detail)
+                + ". Check that the token is valid and not expired. For a fine-grained PAT, grant "
+                "Metadata: read and Contents: read/write to this repository."
+            )
+        if status == 403:
+            return (
+                "GitHub denied access (HTTP 403): " + str(detail)
+                + ". Check repository access, Contents: read/write permission, organization SSO, "
+                "branch protection, and API rate limits."
+            )
+        if status == 404:
+            return (
+                "GitHub returned HTTP 404. The repository, branch or file path may be wrong, "
+                "or the token may not have access to a private repository."
+            )
+        if status == 0:
+            return "Could not reach GitHub: " + str(detail)
         return f"GitHub API returned HTTP {status}: {detail}"
+
+    def _repo_and_branch(self, repo: str, branch: str) -> Tuple[bool, str]:
+        code, repo_data = self._request("GET", f"{self.API}/repos/{repo}")
+        if code != 200:
+            return False, self._err(code, repo_data)
+        code, branch_data = self._request(
+            "GET", f"{self.API}/repos/{repo}/branches/{quote(branch, safe='')}"
+        )
+        if code != 200:
+            return False, self._err(code, branch_data)
+        permissions = repo_data.get("permissions", {}) if isinstance(repo_data, dict) else {}
+        if self.token and isinstance(permissions, dict) and permissions.get("push") is False:
+            return False, "The authenticated GitHub account does not have push access to this repository."
+        return True, ""
 
     def test_connection(self, repo: str, path: str, branch: str) -> Tuple[bool, str]:
         repo = repo.strip().strip("/")
+        branch = branch.strip()
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
             return False, "Repository must use owner/repo format."
-        code, data = self._request("GET", f"{self.API}/repos/{repo}")
-        if code != 200:
-            return False, self._err(code, data)
-        code, branch_data = self._request("GET", f"{self.API}/repos/{repo}/branches/{quote(branch, safe='')}")
-        if code != 200:
-            return False, self._err(code, branch_data)
+        if not branch:
+            return False, "Branch is required."
+        ok, message = self._repo_and_branch(repo, branch)
+        if not ok:
+            return False, message
         encoded_path = quote(path.strip().lstrip("/"), safe="/")
         if encoded_path:
-            file_code, file_data = self._request("GET", f"{self.API}/repos/{repo}/contents/{encoded_path}?ref={quote(branch, safe='')}")
+            file_code, file_data = self._request(
+                "GET", f"{self.API}/repos/{repo}/contents/{encoded_path}?ref={quote(branch, safe='')}"
+            )
             if file_code == 200:
                 return True, "Connection successful — repository, branch and target file are accessible."
             if file_code == 404:
@@ -1146,48 +1266,106 @@ class GitHubUploader:
             return False, "Repository must use owner/repo format."
         if not path or not branch:
             return False, "File path and branch are required."
+        if len(path) > 240 or any(part in {"", ".", ".."} for part in path.split("/")):
+            return False, "File path is too long or contains an invalid path segment."
         if mode not in {"replace", "prepend", "append"}:
             return False, "Invalid upload mode."
+        if len(content.encode("utf-8")) > 8 * 1024 * 1024:
+            return False, "Output exceeds the 8 MB safe upload limit."
+
+        # Validate repository and branch separately so a 404 on the file lookup can
+        # only mean that the target file is new, never a typo or missing permission.
+        valid, reason = self._repo_and_branch(repo, branch)
+        if not valid:
+            return False, reason
+
         encoded_path = quote(path, safe="/")
         api_url = f"{self.API}/repos/{repo}/contents/{encoded_path}"
         code, current = self._request("GET", api_url + "?ref=" + quote(branch, safe=""))
         sha = None
         existing = ""
         if code == 200 and isinstance(current, dict):
-            sha = current.get("sha")
+            sha = str(current.get("sha") or "")
+            if not re.fullmatch(r"[0-9a-f]{40}", sha, re.IGNORECASE):
+                return False, "GitHub returned an existing file without a valid Blob SHA; refusing to overwrite it."
             try:
-                if current.get("encoding") == "base64":
-                    existing = base64.b64decode(re.sub(r"\s+", "", current.get("content", ""))).decode("utf-8-sig")
-                elif current.get("download_url"):
-                    # GitHub's contents endpoint normally returns Base64; avoid an extra uncontrolled download.
-                    existing = ""
+                if current.get("encoding") == "base64" and current.get("content"):
+                    existing = base64.b64decode(
+                        re.sub(r"\s+", "", current.get("content", "")), validate=False
+                    ).decode("utf-8-sig")
+                elif current.get("sha"):
+                    # For larger files the Contents endpoint may omit inline Base64.
+                    # Read the Git blob through api.github.com itself; do not forward
+                    # the PAT to a separate download_url host or silently append to empty text.
+                    blob_url = f"{self.API}/repos/{repo}/git/blobs/{quote(str(current['sha']), safe='')}"
+                    raw_code, raw_data = self._request(
+                        "GET", blob_url, timeout=25, accept="application/vnd.github.raw+json"
+                    )
+                    if raw_code != 200:
+                        return False, self._err(raw_code, raw_data)
+                    if isinstance(raw_data, str):
+                        existing = raw_data.lstrip("\ufeff")
+                    elif isinstance(raw_data, dict) and raw_data.get("encoding") == "base64":
+                        existing = base64.b64decode(raw_data.get("content", "")).decode("utf-8-sig")
+                    else:
+                        return False, "Could not read the existing Git blob; refusing to overwrite or append blindly."
+                elif int(current.get("size") or 0) > 0:
+                    return False, "GitHub did not return the existing file content; refusing to overwrite it."
             except Exception as exc:
                 return False, f"Could not decode existing file: {exc}"
         elif code == 404:
             existing = ""
         else:
             return False, self._err(code, current)
+
         if mode == "replace":
             final_content = content
         elif mode == "append":
             final_content = existing.rstrip() + ("\n" if existing.strip() and content.strip() else "") + content.lstrip("\n")
         else:
             final_content = content.rstrip() + ("\n" if existing.strip() and content.strip() else "") + existing.lstrip("\n")
+        if len(final_content.encode("utf-8")) > 8 * 1024 * 1024:
+            return False, "Final file exceeds the 8 MB safe upload limit; split the destination before retrying."
+
         payload = {
-            "message": f"Update configs via {APP_NAME} {VERSION}", "content": base64.b64encode(final_content.encode("utf-8")).decode("ascii"),
+            "message": f"Update configs via {APP_NAME} {VERSION}",
+            "content": base64.b64encode(final_content.encode("utf-8")).decode("ascii"),
             "branch": branch,
         }
         if sha:
             payload["sha"] = sha
-        put_code, put_data = self._request("PUT", api_url, payload, timeout=25)
-        if put_code in (200, 201):
-            commit = put_data.get("commit", {}) if isinstance(put_data, dict) else {}
-            short_sha = str(commit.get("sha", ""))[:7]
-            return True, f"Upload successful — {repo}/{path}" + (f" (commit {short_sha})" if short_sha else "")
-        if put_code in (409, 422):
-            return False, "GitHub rejected the update (possible concurrent edit or stale SHA). Reload and retry to avoid overwriting someone else's changes."
-        return False, self._err(put_code, put_data)
+        put_code, put_data = self._request("PUT", api_url, payload, timeout=35)
+        if put_code not in (200, 201) or not isinstance(put_data, dict):
+            return False, self._err(put_code, put_data)
 
+        commit = put_data.get("commit") if isinstance(put_data.get("commit"), dict) else {}
+        saved_file = put_data.get("content") if isinstance(put_data.get("content"), dict) else {}
+        commit_sha = str(commit.get("sha") or "")
+        content_sha = str(saved_file.get("sha") or "")
+        if not re.fullmatch(r"[0-9a-f]{40}", commit_sha, re.IGNORECASE) or not re.fullmatch(r"[0-9a-f]{40}", content_sha, re.IGNORECASE):
+            return False, "GitHub returned HTTP success but did not provide verifiable Commit and Blob SHAs; upload is not marked successful. Check the repository before retrying."
+
+        # Read-after-write verification. This avoids a false positive based solely
+        # on an HTTP response and confirms that the intended branch points at our blob.
+        verify_code, verify_data = self._request(
+            "GET", api_url + "?ref=" + quote(branch, safe=""), timeout=20
+        )
+        if verify_code != 200 or not isinstance(verify_data, dict):
+            return False, (
+                f"GitHub created commit {commit_sha[:7]}, but read-after-write verification failed: "
+                + self._err(verify_code, verify_data)
+                + ". Check the commit in GitHub before retrying, especially when using Append/Prepend."
+            )
+        if str(verify_data.get("sha") or "") != content_sha or str(verify_data.get("path") or "") != path:
+            return False, (
+                f"Commit {commit_sha[:7]} was created, but the file SHA/path did not match the write response. "
+                "Do not repeat an Append/Prepend until the repository history has been checked."
+            )
+
+        return True, (
+            f"Upload verified — {repo}/{path} (branch {branch}, commit {commit_sha[:7]}). "
+            f"https://github.com/{repo}/commit/{commit_sha}"
+        )
 
 class AppService:
     def __init__(self) -> None:

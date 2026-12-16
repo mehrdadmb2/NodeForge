@@ -1,3 +1,13 @@
+## 6.1.0 — 2026-12-16
+- GitHub Pages is now a full browser workbench, not a landing/download page. The same responsive UI runs on desktop, tablet and mobile browsers.
+- Added a dedicated Web Worker processing engine for Pages: parsing, renaming, deduplication, protocol metadata, filtering, sorting, results and export run off the UI thread.
+- Added direct browser-to-GitHub Contents API publishing with token validation, repository/branch permission checks, commit/blob SHA validation and read-after-write verification. False-positive upload success is no longer accepted.
+- Existing GitHub files are preserved for Append/Prepend; large existing blobs are read through the Git Blobs raw endpoint rather than silently treated as empty.
+- Reduced Python processing overhead with cached immutable parsing results, one timestamp per batch and throttled progress updates.
+- Expanded date/time presets: local/UTC ISO-8601, Unix seconds/milliseconds, 12/24-hour time, weekday, ordinal day, Jalali date/date-time/compact and custom strftime patterns.
+- Aligned Pages and Python runtime status/statistics, added reliable finished-state reporting, tightened final-size and existing-Blob SHA guards, and expanded portable `%w` / `%u` custom weekday tokens.
+- Added automated browser-runtime tests for worker processing, Base64 input, timestamp naming, duplicate filtering, direct GitHub publishing, verification, false-success prevention and HTTP 401 handling.
+
 # Changelog
 
 ## 6.0.1 — 2026-12-16

@@ -106,3 +106,8 @@ body{
 @keyframes nodeforgeDrift{0%{transform:scale(1.02) translate3d(0,0,0)}100%{transform:scale(1.09) translate3d(-1.6%,1%,0)}}
 @media(max-width:760px){.hero-content{width:100%}.hero-visual{inset:0!important;opacity:.28}.hero-image{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.hero-image,.ring-large,.ring-mid,.ring-small,.float-chip{animation:none!important}}
+
+/* Timestamp format controls */
+.timestamp-custom-wrap { display:none; }
+.timestamp-custom-wrap.visible { display:flex; }
+.timestamp-custom-wrap small { line-height:1.75; }

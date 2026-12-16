@@ -82,9 +82,9 @@ class FakeUploader(app.GitHubUploader):
         self.put_payload = None
     def _request(self, method, url, payload=None, timeout=15):
         if method == 'GET':
-            return 200, {'sha': 'fake-sha', 'encoding': 'base64', 'content': base64.b64encode(self.existing.encode()).decode()}
+            return 200, {'sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'path': 'Mix.txt', 'encoding': 'base64', 'content': base64.b64encode(self.existing.encode()).decode()}
         self.put_payload = payload
-        return 200, {'commit': {'sha': '1234567890abcdef'}}
+        return 200, {'commit': {'sha': '1234567890123456789012345678901234567890', 'html_url': 'https://github.com/owner/repo/commit/1234567890'}, 'content': {'sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'path': 'Mix.txt'}}
 
 uploader = FakeUploader('fake-token')
 ok, msg = uploader.upload('owner/repo', 'Mix.txt', 'NEW-LINE', 'main', 'prepend')
@@ -92,6 +92,41 @@ assert ok, msg
 uploaded = base64.b64decode(uploader.put_payload['content']).decode()
 assert uploaded == 'NEW-LINE\nOLD-LINE', uploaded
 print('Lightweight polling and direct GitHub upload payload tests passed.')
+
+# Large existing files must be read through the authenticated Git Blobs API,
+# never treated as empty and never fetched from an arbitrary download_url host.
+class LargeBlobUploader(app.GitHubUploader):
+    def __init__(self, token):
+        super().__init__(token)
+        self.calls = []
+        self.put_payload = None
+    def _request(self, method, url, payload=None, timeout=15, accept="application/vnd.github+json"):
+        self.calls.append((method, url, accept))
+        if url.endswith('/repos/owner/repo'):
+            return 200, {'permissions': {'push': True}}
+        if '/branches/main' in url:
+            return 200, {'name': 'main'}
+        if '/contents/Mix.txt?ref=main' in url and method == 'GET' and self.put_payload is None:
+            return 200, {'sha': 'c' * 40, 'path': 'Mix.txt', 'encoding': 'none', 'content': '', 'size': 1_100_000, 'download_url': 'https://unsafe-example.test/old.txt'}
+        if '/git/blobs/' in url and method == 'GET':
+            assert url.startswith('https://api.github.com/'), url
+            assert 'application/vnd.github.raw' in accept, accept
+            return 200, 'OLD-LARGE-FILE'
+        if '/contents/Mix.txt' in url and method == 'PUT':
+            self.put_payload = payload
+            return 200, {'commit': {'sha': 'd' * 40}, 'content': {'sha': 'e' * 40, 'path': 'Mix.txt'}}
+        if '/contents/Mix.txt?ref=main' in url and method == 'GET':
+            return 200, {'sha': 'e' * 40, 'path': 'Mix.txt'}
+        raise AssertionError((method, url, accept))
+
+large_uploader = LargeBlobUploader('fake-token')
+ok_large, msg_large = large_uploader.upload('owner/repo', 'Mix.txt', 'NEW-LINE', 'main', 'append')
+assert ok_large, msg_large
+large_content = base64.b64decode(large_uploader.put_payload['content']).decode()
+assert large_content == 'OLD-LARGE-FILE\nNEW-LINE', large_content
+assert any('/git/blobs/' in url for _, url, _ in large_uploader.calls)
+assert not any('unsafe-example.test' in url for _, url, _ in large_uploader.calls)
+print('Large GitHub Blob read and append integrity test passed.')
 
 # Integration check: auth is enforced and polling endpoints do not include large payloads.
 from http.server import ThreadingHTTPServer
@@ -266,3 +301,27 @@ future_sub = base64.urlsafe_b64encode(b"futureproxy://user@example.test:4242#opa
 assert app.normalize_subscription_text(future_sub) == "futureproxy://user@example.test:4242#opaque"
 assert app.extract_host("futureproxy://user@example.test:4242#opaque") == "example.test"
 print("Forward-compatible Base64 subscription scheme test passed.")
+
+
+# Timestamp formatting supports Unix seconds/milliseconds, ISO and Jalali formats.
+from datetime import datetime, timezone
+known_time = datetime(2026, 12, 16, 21, 45, 30, tzinfo=timezone.utc)
+assert app.format_timestamp('unix', known_time) == str(int(known_time.timestamp()))
+assert app.format_timestamp('unix_ms', known_time) == str(int(known_time.timestamp() * 1000))
+assert app.format_timestamp('%Y-%m-%d_%H-%M-%S', known_time) == '2026-12-16_21-45-30'
+assert app.format_timestamp('jalali', known_time) == '1405-09-25', app.format_timestamp('jalali', known_time)
+assert app.format_timestamp('jalali_compact', known_time).startswith('14050925_')
+assert app.format_timestamp('%w_%u', known_time) == '3_3'
+print('Expanded date/time formats passed.')
+
+# A GitHub 2xx without Commit/Blob identifiers must never be treated as an upload success.
+class IncompleteUploadResponse(FakeUploader):
+    def _request(self, method, url, payload=None, timeout=15):
+        if method == 'GET':
+            return 200, {'sha': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'path': 'Mix.txt', 'encoding': 'base64', 'content': base64.b64encode(self.existing.encode()).decode()}
+        self.put_payload = payload
+        return 200, {'commit': {'sha': '1234567890abcdef'}}
+
+ok_incomplete, msg_incomplete = IncompleteUploadResponse('fake-token').upload('owner/repo', 'Mix.txt', 'NEW-LINE', 'main', 'replace')
+assert not ok_incomplete and 'not provide verifiable' in msg_incomplete.lower(), msg_incomplete
+print('GitHub false-success guard passed.')

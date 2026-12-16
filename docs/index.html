@@ -1,23 +1,218 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d1a">
-<meta name="description" content="NodeForge — Universal Config Studio. Local-first multi-protocol configuration parser and renamer.">
-<title>NodeForge — Universal Config Studio</title>
-<link rel="icon" href="assets/favicon.ico">
-<style>
-:root{color-scheme:dark;--bg:#080d1a;--panel:#101a2d;--line:#24334e;--text:#edf5ff;--muted:#9aabc4;--cyan:#51d9ef;--green:#62e6ae;--violet:#9d8cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 10%,#142b46 0,transparent 42%),radial-gradient(ellipse at 10% 85%,#102d2b 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
-a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:28px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.25rem}.brand img{width:42px;height:42px;object-fit:contain}.brand span{color:var(--cyan)}.pill{border:1px solid #28566a;color:var(--green);border-radius:99px;padding:6px 12px;font-size:.8rem}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:80px 0 56px}.eyebrow{color:var(--cyan);font-size:.78rem;letter-spacing:.18em;font-weight:700}.hero h1{font-size:clamp(2.5rem,6vw,4.7rem);line-height:1.06;margin:18px 0}.hero h1 span{background:linear-gradient(90deg,var(--cyan),var(--green));color:transparent;background-clip:text}.hero p{color:var(--muted);max-width:610px;font-size:1.08rem}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 19px;border-radius:12px;font-weight:750;border:1px solid var(--line);background:#142239}.btn.primary{background:linear-gradient(110deg,#16a9c5,#218b79);border:0;color:#04131a}.art{border:1px solid #27415d;border-radius:24px;padding:12px;background:#0d1728;box-shadow:0 24px 80px #0008}.art img{width:100%;display:block;border-radius:16px;max-height:350px;object-fit:cover}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:linear-gradient(145deg,#111e32,#0d1626);border:1px solid var(--line);border-radius:17px;padding:20px}.card b{display:block;margin-bottom:7px}.card p{margin:0;color:var(--muted);font-size:.93rem}.section{margin-top:24px}.section h2{font-size:1.45rem}.notice{margin-top:24px;padding:18px 20px;border:1px solid #725b2a;background:#2a2111;border-radius:15px;color:#f5d99a}.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:.85rem}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding:54px 0 35px}.grid{grid-template-columns:1fr}.art{order:-1}.top{align-items:flex-start}.foot{flex-direction:column}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><a class="brand" href="./"><img src="assets/nodeforge-logo.svg" alt="NodeForge"><div>Node<span>Forge</span></div></a><span class="pill">UNIVERSAL CONFIG STUDIO · v6.0.1</span></header>
-<section class="hero"><div><div class="eyebrow">LOCAL-FIRST · MULTI-PROTOCOL · PRIVACY-FOCUSED</div><h1>Take control of your<br><span>configuration workflow.</span></h1><p>Parse, organize, rename, deduplicate and export proxy configuration links with a unified local Python engine and a modern responsive interface.</p><div class="actions"><a class="btn primary" href="https://github.com/mehrdadmb2/NodeForge/releases/latest">Get the latest release ↗</a><a class="btn" href="https://github.com/mehrdadmb2/NodeForge">View source on GitHub ↗</a></div></div><div class="art"><img src="assets/nodeforge-hero.png" alt="NodeForge network technology artwork"></div></section>
-<section class="grid"><article class="card"><b>Multi-protocol parser</b><p>VLESS, VMess, Trojan, Shadowsocks, SOCKS, Hysteria, TUIC, WireGuard and forward-compatible URI handling.</p></article><article class="card"><b>Scenario-aware metadata</b><p>Transport, TLS, REALITY, WebSocket, gRPC, XHTTP, flow, ALPN and related connection metadata.</p></article><article class="card"><b>Local-first privacy</b><p>Configuration parsing runs on your device. GeoIP lookup is optional and disabled by default.</p></article></section>
-<section class="section"><h2>Run NodeForge</h2><div class="grid"><article class="card"><b>Windows desktop</b><p>Download the one-file executable from the latest GitHub Release.</p></article><article class="card"><b>Python</b><p>Download the Python bundle, install its requirements and run <code>python app.py</code>.</p></article><article class="card"><b>HTML interface</b><p>The HTML/CSS/JavaScript interface is included in the Python bundle and communicates with the local Python engine.</p></article></div></section>
-<div class="notice"><b>Important:</b> GitHub Pages serves static files only. The interactive workbench requires the local Python engine; this Pages site is the project landing page and download portal, not a hosted Python runtime.</div>
-<footer class="foot"><span>© NodeForge · Universal Config Studio</span><span><a href="README_FA.md">راهنمای فارسی</a> · <a href="https://github.com/mehrdadmb2/NodeForge">GitHub Repository</a></span></footer>
-</main></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d1a">
+  <meta name="color-scheme" content="dark">
+  <title>NodeForge — Universal Config Studio</title>
+  <link rel="stylesheet" href="./app.css">
+  <script>window.NODEFORGE_STATIC_MODE = true; window.NODEFORGE_WORKER_URL = "./nodeforge-worker.js"; window.NODEFORGE_VERSION = "6.1.0";</script>
+  <script defer src="./static-engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="ambient ambient-c"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark"><img src="./assets/nodeforge-logo.svg" alt=""><i></i></div>
+        <div class="brand-copy"><strong>Node<span>Forge</span></strong><small>UNIVERSAL · LOCAL STUDIO</small></div>
+        <button class="icon-button sidebar-close" id="closeSidebar" aria-label="بستن منو">×</button>
+      </div>
+      <div class="workspace-badge"><span class="live-dot"></span><span>محیط مستقل چندسکویی</span><b>v6.1</b></div>
+      <div class="nav-section-label">فضای کاری</div>
+      <nav class="nav-list" aria-label="منوی اصلی">
+        <button class="nav-item active" data-page="workbench"><span class="nav-icon">⌘</span><span>میزکار اصلی</span><kbd>01</kbd></button>
+        <button class="nav-item" data-page="overview"><span class="nav-icon">◈</span><span>نمای کلی و آمار</span><kbd>02</kbd></button>
+        <button class="nav-item" data-page="github"><span class="nav-icon">↗</span><span>انتشار در GitHub</span><kbd>03</kbd></button>
+      </nav>
+      <div class="nav-section-label">مدیریت برنامه</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>تنظیمات</span><kbd>04</kbd></button>
+        <button class="nav-item" data-page="activity"><span class="nav-icon">≋</span><span>گزارش فعالیت</span><kbd>05</kbd></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-status glass-card">
+        <div class="status-head"><span class="pulse-ring"></span><strong>هسته برنامه فعال</strong></div>
+        <p>پردازش روی همین دستگاه انجام می‌شود؛ اطلاعات کانفیگ به سرور خارجی ارسال نمی‌شوند.</p>
+        <div class="status-foot"><span class="status-dot"></span><span id="connectionLabel">در حال اتصال…</span></div>
+      </div>
+      <div class="sidebar-footer"><span>NODEFORGE / UNIVERSAL CONFIG STUDIO</span><span>BUILT FOR CONTROL</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menuToggle" aria-label="باز کردن منو">☰</button>
+          <div class="breadcrumb"><span>فضای کاری</span><span class="crumb-separator">/</span><strong id="pageTitle">میزکار اصلی</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="system-pill"><span class="live-dot"></span><span>LOCAL ENGINE</span></div>
+          <button class="icon-button" id="refreshButton" title="به‌روزرسانی وضعیت" aria-label="به‌روزرسانی">↻</button>
+          <div class="avatar" title="NodeForge">NF</div>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <!-- Overview remains available, while the functional workbench is the startup page. -->
+        <section class="page" id="page-overview">
+          <div class="hero-panel tilt-card">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div>
+            <div class="hero-content">
+              <div class="eyebrow"><span class="eyebrow-line"></span> NODEFORGE / UNIVERSAL CONFIG STUDIO <span class="eyebrow-chip">نسخه 6.1</span></div>
+              <h1>کانفیگ‌ها را مرتب کن.<br><span>با کنترل کامل.</span></h1>
+              <p>نام‌گذاری هوشمند، تشخیص کشور، حذف تکراری‌ها و انتشار مستقیم در GitHub — در یک فضای کاری سریع و واکنش‌گرا.</p>
+              <div class="hero-actions">
+                <button class="button button-primary" data-goto="workbench"><span>⌘</span> ورود به کارگاه <b>←</b></button>
+                <button class="button button-ghost" data-goto="settings"><span>⚙</span> پیکربندی موتور</button>
+              </div>
+              <div class="hero-micro-stats"><div><strong id="heroProcessed">—</strong><span>پردازش موفق</span></div><i></i><div><strong id="heroUnknown">—</strong><span>GeoIP بدون نتیجه</span></div><i></i><div><strong>LOCAL</strong><span>حریم خصوصی</span></div></div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <img class="hero-image" src="./assets/nodeforge-hero.png" alt="">
+              <div class="visual-grid"></div><div class="visual-ring ring-large"></div><div class="visual-ring ring-mid"></div><div class="visual-ring ring-small"></div>
+              <div class="central-node"><span>NF</span><i></i></div>
+              <div class="float-chip chip-top"><span class="chip-icon cyan">⌘</span><div><b>Smart Rename</b><small>نام‌گذاری ساختارمند</small></div><span class="chip-check">✓</span></div>
+              <div class="float-chip chip-bottom"><span class="chip-icon violet">◎</span><div><b>Geo Resolver</b><small>تشخیص کشور با fallback</small></div><span class="chip-check">✓</span></div>
+              <div class="node-dot node-a"></div><div class="node-dot node-b"></div><div class="node-dot node-c"></div>
+            </div>
+          </div>
+
+          <div class="section-heading"><div><span class="section-kicker">SYSTEM SNAPSHOT</span><h2>وضعیت پردازش</h2></div><span class="subtle-text">آمار آخرین اجرای برنامه</span></div>
+          <div class="metric-grid">
+            <article class="metric-card glass-card tilt-card"><div class="metric-top"><span class="metric-icon indigo">⌘</span><span class="metric-trend">CORE</span></div><div class="metric-value" id="statTotal">۰</div><div class="metric-label">کل کانفیگ‌های ورودی</div><div class="metric-bar"><i style="width:100%"></i></div></article>
+            <article class="metric-card glass-card tilt-card"><div class="metric-top"><span class="metric-icon green">✓</span><span class="metric-trend positive">SUCCESS</span></div><div class="metric-value" id="statRenamed">۰</div><div class="metric-label">نام‌گذاری موفق</div><div class="metric-bar green-bar"><i id="renamedBar" style="width:0%"></i></div></article>
+            <article class="metric-card glass-card tilt-card"><div class="metric-top"><span class="metric-icon orange">♢</span><span class="metric-trend warning">GEOIP</span></div><div class="metric-value" id="statUnknown">۰</div><div class="metric-label">GeoIP بی‌نتیجه</div><div class="metric-bar orange-bar"><i id="unknownBar" style="width:0%"></i></div></article>
+            <article class="metric-card glass-card tilt-card"><div class="metric-top"><span class="metric-icon violet">⟲</span><span class="metric-trend">DEDUP</span></div><div class="metric-value" id="statDuplicates">۰</div><div class="metric-label">تکراری‌های حذف‌شده</div><div class="metric-bar violet-bar"><i id="duplicateBar" style="width:0%"></i></div></article>
+          </div>
+
+          <div class="section-heading"><div><span class="section-kicker">QUICK WORKFLOW</span><h2>شروع سریع</h2></div><span class="subtle-text">برای تنظیمات کامل وارد کارگاه شو</span></div>
+          <div class="quick-layout">
+            <article class="panel glass-card quick-panel">
+              <div class="panel-header"><div><span class="panel-kicker">01 / INPUT</span><h3>ورود کانفیگ‌ها</h3></div><span class="step-bubble">01</span></div>
+              <p class="helper-text">لینک‌ها را وارد کن، فایل را باز کن یا متن سابسکریپشن Base64 را بچسبان.</p>
+              <textarea id="quickInput" class="code-area quick-code" placeholder="vless://…&#10;vmess://…&#10;trojan://…" spellcheck="false" dir="ltr"></textarea>
+              <div class="input-tools"><button class="button button-secondary" id="quickPaste">▤ چسباندن</button><button class="button button-secondary" id="quickFile">↑ انتخاب فایل</button><button class="button button-secondary" id="quickFetch">⇣ دریافت URL</button><button class="button button-quiet" id="quickClear">پاک‌کردن</button></div>
+              <div class="quick-inline-options"><label class="field-inline"><span>پیشوند</span><input id="quickPrefix" value="Node-" maxlength="100" dir="ltr"></label><label class="toggle-line"><input id="quickFlags" type="checkbox"><span class="toggle"></span><span>افزودن پرچم کشور</span></label></div>
+              <button class="button button-primary button-wide" id="quickRun"><span>✦</span> پردازش سریع <b>←</b></button>
+            </article>
+            <article class="panel glass-card quick-result-panel">
+              <div class="panel-header"><div><span class="panel-kicker">02 / OUTPUT</span><h3>خروجی پردازش</h3></div><span class="output-status" id="quickOutputStatus"><i></i> آماده</span></div>
+              <div class="quick-summary" id="quickSummary"><div class="summary-orbit">NF</div><strong>آماده‌ی شروع</strong><span>پس از پردازش، نتیجه اینجا نمایش داده می‌شود.</span></div>
+              <textarea id="quickOutput" class="code-area quick-code result-code" placeholder="خروجی لینک‌های بازسازی‌شده اینجا نمایش داده می‌شود…" spellcheck="false" dir="ltr" readonly></textarea>
+              <div class="output-tools"><button class="button button-secondary" id="quickCopy">▣ کپی خروجی</button><button class="button button-secondary" id="quickSave">↓ ذخیره TXT</button><button class="button button-quiet" data-goto="workbench">جزئیات ↗</button></div>
+            </article>
+          </div>
+          <div class="bottom-grid">
+            <article class="panel glass-card"><div class="panel-header"><div><span class="panel-kicker">LIVE STATUS</span><h3>نمای کلی پروتکل‌ها</h3></div><span class="mini-badge">LAST RUN</span></div><div id="protocolChart" class="protocol-chart empty-chart"><div class="empty-symbol">⌁</div><span>بعد از اولین پردازش، آمار پروتکل‌ها اینجا می‌آید.</span></div></article>
+            <article class="panel glass-card"><div class="panel-header"><div><span class="panel-kicker">HOW IT WORKS</span><h3>جریان کار</h3></div><span class="mini-badge">3 STEPS</span></div><div class="workflow-list"><div class="workflow-item"><span class="workflow-number">01</span><div><b>ورودی را اضافه کن</b><p>متن، فایل یا URL سابسکریپشن</p></div><span class="workflow-arrow">↙</span></div><div class="workflow-item"><span class="workflow-number">02</span><div><b>نام‌گذاری هوشمند</b><p>پروتکل، تکراری‌ها و کشورها</p></div><span class="workflow-arrow">↙</span></div><div class="workflow-item"><span class="workflow-number">03</span><div><b>خروجی بگیر یا منتشر کن</b><p>TXT، CSV، JSON یا GitHub</p></div><span class="workflow-arrow">✓</span></div></div></article>
+          </div>
+        </section>
+
+        <section class="page active" id="page-workbench">
+          <div class="page-intro"><div><span class="section-kicker">CONFIGURATION WORKSPACE</span><h1>کارگاه پردازش</h1><p>کنترل دقیق روی نام‌گذاری، تشخیص موقعیت و خروجی نهایی.</p></div><div class="intro-status"><span class="live-dot"></span><span id="workbenchStatus">موتور آماده است</span></div></div>
+          <div class="workbench-grid">
+            <div class="panel glass-card input-panel"><div class="panel-header"><div><span class="panel-kicker">01 / SOURCE</span><h3>ورودی کانفیگ‌ها</h3></div><div class="panel-actions"><span id="inputCount" class="count-badge">۰ خط</span><button class="button button-quiet button-small" id="clearInput">پاک‌کردن همه</button></div></div>
+              <textarea id="mainInput" class="code-area main-code" placeholder="لینک‌های V2Ray / Xray را اینجا بچسبان…" spellcheck="false" dir="ltr"></textarea>
+              <div class="input-tools"><button class="button button-secondary" id="mainPaste">▤ چسباندن از کلیپ‌بورد</button><button class="button button-secondary" id="mainFile">↑ بارگذاری فایل</button><button class="button button-secondary" id="mainFetch">⇣ دریافت سابسکریپشن</button><button class="button button-quiet" id="decodeInput">↻ تشخیص Base64</button></div>
+              <input type="file" id="filePicker" accept=".txt,.conf,.json,.yaml,.yml,.list,.log,*/*" hidden>
+              <div class="divider"></div>
+              <div class="panel-header options-heading"><div><span class="panel-kicker">02 / OPTIONS</span><h3>تنظیمات نام‌گذاری</h3></div><button class="text-button" id="resetOptions">بازنشانی</button></div>
+              <div class="options-grid">
+                <label class="field"><span>پیشوند نام</span><input id="optPrefix" value="Node-" maxlength="100" dir="ltr"><small>مثال: EU- / Node-</small></label>
+                <label class="field"><span>شماره شروع</span><input id="optStart" type="number" value="0" min="0" max="2000000000"><small>شماره اولین کانفیگ</small></label>
+                <label class="field"><span>فرمت زمان</span><select id="optTimestampFormat">
+                  <option value="%Y%m%d_%H%M%S">فشرده · 20261216_214530</option>
+                  <option value="%Y-%m-%d_%H-%M-%S">استاندارد · 2026-12-16_21-45-30</option>
+                  <option value="%Y-%m-%d_%H-%M">تاریخ و ساعت کوتاه</option>
+                  <option value="%d-%m-%Y_%H-%M-%S">روز/ماه/سال + ساعت</option>
+                  <option value="%Y-%m-%d">تاریخ میلادی · YYYY-MM-DD</option>
+                  <option value="%d-%m-%Y">تاریخ روز-ماه-سال</option>
+                  <option value="%Y%m%d">تاریخ فشرده</option>
+                  <option value="%H%M%S">فقط ساعت فشرده</option>
+                  <option value="@time24">ساعت ۲۴ ساعته</option>
+                  <option value="@time12">ساعت ۱۲ ساعته AM/PM</option>
+                  <option value="@weekday">نام روز هفته</option>
+                  <option value="%A_%d_%B_%Y">روز هفته + نام ماه</option>
+                  <option value="%Y-%j">روز سال · Ordinal</option>
+                  <option value="iso">ISO-8601 محلی</option>
+                  <option value="iso_utc">ISO-8601 جهانی UTC</option>
+                  <option value="unix">Unix timestamp (ثانیه)</option>
+                  <option value="unix_ms">Unix timestamp (میلی‌ثانیه)</option>
+                  <option value="jalali">تاریخ شمسی · ۱۴۰۵-۰۹-۲۵</option>
+                  <option value="jalali_datetime">شمسی + ساعت</option>
+                  <option value="jalali_compact">شمسی فشرده</option>
+                  <option value="custom">فرمت سفارشی با الگوی strftime</option>
+                </select></label>
+                <label class="field timestamp-custom-wrap" id="optTimestampCustomWrap"><span>الگوی سفارشی</span><input id="optTimestampCustom" value="%Y%m%d_%H%M%S" dir="ltr" maxlength="80" placeholder="%Y%m%d_%H%M%S"><small>توکن‌ها: %Y سال، %m ماه، %d روز، %H ساعت، %M دقیقه، %S ثانیه، %A نام روز، %B نام ماه، %j روز سال، %w/%u شماره روز هفته، %% درصد</small></label>
+                <label class="field"><span>فیلتر پروتکل</span><select id="optProtocol"><option value="">همه پروتکل‌ها</option><option>VMess</option><option>VLESS</option><option>Trojan</option><option>Shadowsocks</option><option>Hysteria2</option><option>Hysteria</option><option>TUIC</option><option>SOCKS</option><option>HTTP</option><option>SSH</option><option>WireGuard</option><option>AnyTLS</option><option>ShadowsocksR</option><option>Trojan-Go</option><option>SOCKS4a</option><option>HTTP CONNECT</option><option>Outline</option><option>Other</option></select></label>
+                <label class="field"><span>مرتب‌سازی خروجی</span><select id="optSort"><option value="none">ترتیب ورودی</option><option value="name">نام جدید</option><option value="country">کشور</option><option value="protocol">پروتکل</option></select><small>ترتیب لینک نهایی و جدول</small></label>
+              </div>
+              <div class="toggle-grid">
+                <label class="toggle-card"><input type="checkbox" id="optTimestamp"><span class="toggle"></span><span class="toggle-copy"><b>افزودن تاریخ / زمان</b><small>تاریخ را به نام نهایی اضافه کن</small></span></label>
+                <label class="toggle-card"><input type="checkbox" id="optFlags"><span class="toggle"></span><span class="toggle-copy"><b>تشخیص کشور (GeoIP)</b><small>به‌صورت پیش‌فرض خاموش؛ با فعال‌سازی، IP عمومی میزبان برای سرویس GeoIP ارسال می‌شود.</small></span></label>
+                <label class="toggle-card"><input type="checkbox" id="optPirate"><span class="toggle"></span><span class="toggle-copy"><b>پرچم دزدان دریایی برای کشورهای شناسایی‌نشده</b><small>فقط وقتی GeoIP روشن باشد و کشور پیدا نشود اعمال می‌شود.</small></span></label>
+                <label class="toggle-card"><input type="checkbox" id="optPreserve" checked><span class="toggle"></span><span class="toggle-copy"><b>حفظ کشور نام قبلی</b><small>اگر نام قدیمی کشور واضحی دارد، همان را حفظ کن</small></span></label>
+                <label class="toggle-card"><input type="checkbox" id="optDuplicates" checked><span class="toggle"></span><span class="toggle-copy"><b>حذف کانفیگ‌های تکراری</b><small>تکراری با حذف fragment نام تشخیص داده می‌شود</small></span></label>
+              </div>
+              <div class="inline-choice"><span>جایگاه پرچم کشور</span><label><input type="radio" name="countryPosition" value="prefix" checked> ابتدای نام</label><label><input type="radio" name="countryPosition" value="suffix"> انتهای نام</label><span class="inline-spacer"></span><label class="field-inline compact-inline"><span>تعداد رشته‌ها</span><input id="optThreads" type="number" value="8" min="1" max="12"></label></div>
+              <div class="action-row"><button class="button button-primary button-large" id="runButton"><span>✦</span> شروع پردازش <b>←</b></button><button class="button button-warning" id="pauseButton" disabled>Ⅱ مکث</button><button class="button button-danger" id="cancelButton" disabled>× لغو</button><div class="progress-wrap"><div class="progress-meta"><span id="progressMessage">در انتظار ورودی</span><strong id="progressPercent">۰٪</strong></div><div class="progress-track"><i id="progressBar"></i></div><div class="progress-sub"><span id="progressPhase">آماده</span><span id="progressSpeed">—</span></div></div></div>
+            </div>
+
+            <div class="panel glass-card output-panel"><div class="panel-header"><div><span class="panel-kicker">03 / RESULT</span><h3>خروجی نهایی</h3></div><span class="output-status" id="outputStatus"><i></i> آماده</span></div>
+              <div class="output-metrics"><div><strong id="wbRenamed">۰</strong><span>موفق</span></div><div><strong id="wbFailed">۰</strong><span>ناموفق</span></div><div><strong id="wbDuplicate">۰</strong><span>تکراری</span></div><div><strong id="wbUnknown">۰</strong><span>کشور بدون نتیجه GeoIP</span></div></div>
+              <textarea id="mainOutput" class="code-area output-code" placeholder="خروجی لینک‌های پردازش‌شده اینجا قرار می‌گیرد…" spellcheck="false" dir="ltr" readonly></textarea>
+              <div class="output-tools"><button class="button button-secondary" id="copyOutput">▣ کپی</button><button class="button button-secondary" data-export="txt">↓ TXT</button><button class="button button-secondary" data-export="csv">↓ CSV</button><button class="button button-secondary" data-export="json">↓ JSON</button><button class="button button-primary" id="uploadOutput">↗ آپلود مستقیم در GitHub</button></div>
+              <div class="inline-publish glass-inset"><div class="inline-publish-head"><div><span class="panel-kicker">QUICK PUBLISH</span><h4>مقصد انتشار سریع</h4><p>خروجی با همین دکمه مستقیم از طریق API آپلود می‌شود؛ نیازی به رفتن به تب GitHub نیست.</p></div><span class="publish-state" id="quickPublishStatus"><i></i> آماده</span></div>
+                <div class="quick-publish-grid"><label class="field token-field"><span>GitHub Token</span><div class="input-with-button"><input id="quickGhToken" type="password" placeholder="ghp_… / github_pat_…" autocomplete="off" dir="ltr"><button type="button" class="button button-quiet button-small" id="quickToggleToken">نمایش</button></div></label>
+                  <label class="field"><span>Repository</span><input id="quickGhRepo" value="mehrdadmb2/V2ray_Sub" dir="ltr" spellcheck="false"></label><label class="field"><span>Branch</span><input id="quickGhBranch" value="main" dir="ltr"></label><label class="field"><span>مسیر فایل مقصد</span><input id="quickGhPath" value="Mix.txt" dir="ltr" spellcheck="false"></label><label class="field"><span>روش آپلود</span><select id="quickGhMode"><option value="replace">جایگزینی کامل</option><option value="prepend">افزودن به ابتدا</option><option value="append">افزودن به انتها</option></select></label>
+                  <label class="toggle-card quick-remember"><input type="checkbox" id="quickGhRemember"><span class="toggle"></span><span class="toggle-copy"><b>ذخیره توکن</b><small>فقط روی همین دستگاه</small></span></label><button class="button button-secondary quick-save" id="saveQuickGitHub">▣ ذخیره تنظیمات انتشار</button>
+                </div><div class="quick-publish-hint" id="quickPublishHint">توکن روی صفحه فقط در حافظه‌ی این نشست می‌ماند، مگر ذخیره‌سازی را خودت فعال کنی.</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel glass-card results-panel"><div class="panel-header"><div><span class="panel-kicker">INSPECTION TABLE</span><h3>بررسی کانفیگ‌ها</h3></div><div class="table-toolbar"><input id="resultSearch" class="search-input" placeholder="جستجو در نام / میزبان…"><select id="statusFilter" class="small-select"><option value="">همه وضعیت‌ها</option><option value="success">موفق</option><option value="failed">ناموفق</option><option value="duplicate">تکراری</option><option value="cancelled">لغو‌شده</option></select><span class="count-badge" id="resultCount">۰ مورد</span></div></div>
+            <div class="table-wrap"><table><thead><tr><th>#</th><th>پروتکل</th><th>نام قبلی</th><th>نام جدید</th><th>میزبان</th><th>کشور</th><th>وضعیت</th><th>جزئیات</th></tr></thead><tbody id="resultsBody"><tr><td colspan="8" class="empty-table">هنوز نتیجه‌ای برای نمایش نیست. پردازش را اجرا کن.</td></tr></tbody></table></div><div class="table-footer"><span id="tableFootnote">جست‌وجو بین همه نتایج؛ هر صفحه ۱۰۰ ردیف.</span><div class="table-footer-actions"><button class="button button-quiet button-small" id="resultsPrev" disabled>← قبلی</button><span class="page-number" id="resultsPageLabel">صفحه ۱ از ۱</span><button class="button button-quiet button-small" id="resultsNext" disabled>بعدی →</button><button class="text-button" id="exportRows">خروجی CSV کامل ↗</button></div></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-github">
+          <div class="page-intro"><div><span class="section-kicker">DEPLOYMENT & SYNC</span><h1>انتشار در GitHub</h1><p>پردازش و انتشار مستقیم در مرورگر؛ بدون سرور واسط. قبل از نمایش موفقیت، Commit و SHA فایل دوباره از GitHub خوانده و تأیید می‌شوند.</p></div><span class="github-mark">⌘</span></div>
+          <div class="github-layout"><div class="panel glass-card"><div class="panel-header"><div><span class="panel-kicker">CONNECTION</span><h3>مشخصات مخزن</h3></div><span class="mini-badge">GITHUB API</span></div>
+            <div class="field-stack"><label class="field"><span>آدرس GitHub (اختیاری برای تشخیص خودکار)</span><div class="input-with-button"><input id="ghUrl" placeholder="https://github.com/owner/repo/blob/main/path/file.txt" dir="ltr"><button class="button button-secondary" id="detectGitHub">تشخیص</button></div></label>
+              <label class="field"><span>توکن GitHub</span><div class="input-with-button"><input id="ghToken" type="password" placeholder="ghp_… / github_pat_…" autocomplete="off" dir="ltr"><button class="button button-secondary" id="toggleToken">نمایش</button></div><small>توکن فقط از مرورگر تو به api.github.com ارسال می‌شود؛ در سرور Pages قرار نمی‌گیرد. ذخیره‌ی پایدار اختیاری است.</small></label>
+              <div class="options-grid"><label class="field"><span>Repository (owner/repo)</span><input id="ghRepo" value="mehrdadmb2/V2ray_Sub" dir="ltr"></label><label class="field"><span>Branch</span><input id="ghBranch" value="main" dir="ltr"></label><label class="field"><span>مسیر فایل داخل مخزن</span><input id="ghPath" value="Mix.txt" dir="ltr"></label><label class="field"><span>حالت آپلود</span><select id="ghMode"><option value="replace">جایگزینی کامل فایل</option><option value="prepend">افزودن خروجی به ابتدای فایل</option><option value="append">افزودن خروجی به انتهای فایل</option></select></label></div>
+              <label class="toggle-card remember-token-card"><input type="checkbox" id="ghRemember"><span class="toggle"></span><span class="toggle-copy"><b>ذخیره توکن روی همین دستگاه</b><small>فقط در حافظه محلی همین مرورگر ذخیره می‌شود؛ روی دستگاه مشترک فعال نکن.</small></span></label>
+              <div class="action-row github-actions"><button class="button button-secondary" id="testGitHub">⌕ بررسی اتصال</button><button class="button button-primary" id="saveGitHub">▣ ذخیره تنظیمات</button><button class="button button-success" id="uploadGitHub">↗ آپلود خروجی فعلی</button></div><div class="notice" id="githubNotice"><span>ⓘ</span><div><b>پیش از انتشار</b><p>برای دسترسی به فایل مخزن خصوصی، توکن با دسترسی Contents مناسب لازم است. حالت جایگزینی، محتوای فعلی فایل را با خروجی عوض می‌کند.</p></div></div>
+            </div></div>
+            <div class="panel glass-card github-side-panel"><div class="github-hero-mark">↗</div><span class="section-kicker">PUBLISH FLOW</span><h2>از خروجی تا مخزن</h2><p>همه‌ی تغییرات از طریق GitHub Contents API انجام می‌شود؛ شاخه‌ی انتخاب‌شده و SHA فعلی فایل بررسی می‌شود تا تداخل‌های معمول بی‌صدا بازنویسی نشوند.</p><div class="publish-step"><span>01</span><div><b>بررسی دسترسی</b><small>مخزن، شاخه و فایل مقصد</small></div></div><div class="publish-step"><span>02</span><div><b>انتخاب حالت انتشار</b><small>Replace، Prepend یا Append</small></div></div><div class="publish-step"><span>03</span><div><b>ثبت Commit</b><small>در صورت موفقیت لینک نتیجه نمایش داده می‌شود</small></div></div><a class="external-link" href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">مدیریت توکن‌های GitHub ↗</a></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="page-intro"><div><span class="section-kicker">ENGINE CONFIGURATION</span><h1>تنظیمات برنامه</h1><p>رفتار پردازش، تشخیص کشور و حریم خصوصی را مدیریت کن.</p></div><button class="button button-primary" id="saveAllSettings">▣ ذخیره همه تنظیمات</button></div>
+          <div class="settings-grid"><div class="panel glass-card settings-card"><div class="panel-header"><div><span class="panel-kicker">PROCESSING</span><h3>موتور نام‌گذاری</h3></div><span class="metric-icon indigo">⌘</span></div><div class="field-stack"><label class="field"><span>پیشوند پیش‌فرض</span><input id="setPrefix" value="Node-" dir="ltr"></label><label class="field"><span>شماره شروع پیش‌فرض</span><input id="setStart" type="number" min="0" value="0"></label><label class="field"><span>حداکثر رشته‌های GeoIP</span><select id="setThreads"><option value="1">1 — کم‌مصرف</option><option value="2">2</option><option value="3">3</option><option value="5" selected>5 — متعادل</option><option value="8">8 — سریع‌تر</option><option value="12">12 — حداکثر</option></select></label><label class="field"><span>ترتیب نمایش نتایج</span><select id="setSort"><option value="none">ترتیب ورودی</option><option value="name">نام جدید</option><option value="country">کشور</option><option value="protocol">پروتکل</option></select></label></div></div>
+            <div class="panel glass-card settings-card"><div class="panel-header"><div><span class="panel-kicker">GEO RESOLUTION</span><h3>تشخیص کشور و پرچم‌ها</h3></div><span class="metric-icon orange">◎</span></div><div class="setting-explainer"><span class="pirate-preview">🏴‍☠️</span><div><b>GeoIP یک قابلیت اختیاری است</b><p>به‌صورت پیش‌فرض خاموش است و در این حالت هیچ درخواست مکانی به سرویس بیرونی ارسال نمی‌شود. با روشن‌کردن آن، IP عمومی میزبان برای سرویس‌های GeoIP ارسال می‌شود. در صورت ناموفق‌بودن lookup، کشور «شناسایی‌نشده» می‌ماند و هرگز حدس زده نمی‌شود.</p></div></div><label class="toggle-card"><input type="checkbox" id="setPirate"><span class="toggle"></span><span class="toggle-copy"><b>استفاده از 🏴‍☠️ برای کشور نامشخص</b><small>فقط در صورت فعال بودن GeoIP و ناموفق بودن تشخیص کشور</small></span></label><label class="toggle-card"><input type="checkbox" id="setPreserve"><span class="toggle"></span><span class="toggle-copy"><b>حفظ پرچم صریح نام قبلی</b><small>در صورت فعال‌سازی در کارگاه، پرچم قبلی مقدم است</small></span></label><label class="toggle-card"><input type="checkbox" id="setDuplicates" checked><span class="toggle"></span><span class="toggle-copy"><b>حذف تکراری‌ها به‌صورت پیش‌فرض</b><small>نام بعد از # نادیده گرفته می‌شود</small></span></label><div class="notice notice-warning"><span>⚠</span><div><b>حریم خصوصی و محدودیت GeoIP</b><p>GeoIP به‌صورت پیش‌فرض خاموش است. اگر آن را روشن کنی، برای تشخیص کشور، IP عمومی مقصد به سرویس‌های بیرونی GeoIP فرستاده می‌شود. این اطلاعات تخمینی است؛ IPهای خصوصی/محلی و دامنه‌های نامعتبر کشور قابل اتکایی ندارند.</p></div></div></div>
+            <div class="panel glass-card settings-card"><div class="panel-header"><div><span class="panel-kicker">PRIVACY & SAFETY</span><h3>حریم خصوصی و پایداری</h3></div><span class="metric-icon green">⬡</span></div><div class="privacy-list"><div><span class="privacy-icon">⌂</span><div><b>پردازش بدون سرور واسط</b><p>در GitHub Pages پردازش داخل مرورگر انجام می‌شود؛ نسخه دسکتاپ فقط API محلی روی 127.0.0.1 دارد.</p></div></div><div><span class="privacy-icon">⛨</span><div><b>توکن بدون ذخیره‌ی اجباری</b><p>به‌طور پیش‌فرض، توکن GitHub در فایل تنظیمات ذخیره نمی‌شود.</p></div></div><div><span class="privacy-icon">↻</span><div><b>کش GeoIP با تاریخ انقضا</b><p>نتایج موقت ذخیره می‌شوند تا تعداد درخواست‌ها کم شود؛ داده‌ی منفی زودتر منقضی می‌شود.</p></div></div><div><span class="privacy-icon">⚑</span><div><b>خروجی بدون متن خطا</b><p>خطاهای پردازش در جدول نمایش داده می‌شوند و به انتهای URL کانفیگ اضافه نمی‌شوند.</p></div></div></div></div>
+            <div class="panel glass-card settings-card"><div class="panel-header"><div><span class="panel-kicker">MAINTENANCE</span><h3>ابزارهای نگهداری</h3></div><span class="metric-icon violet">⚙</span></div><div class="maintenance-actions"><button class="button button-secondary" id="refreshStats">↻ تازه‌سازی وضعیت</button><button class="button button-secondary" id="openLogs">≋ مشاهده گزارش‌ها</button><button class="button button-danger" id="clearGeoCache">⌫ پاک‌کردن کش کشورها</button></div><p class="helper-text">فایل‌های <code>config.json</code>، <code>geo_cache.json</code> و پوشه‌ی <code>logs</code> کنار فایل برنامه نگهداری می‌شوند.</p></div></div>
+        </section>
+
+        <section class="page" id="page-activity">
+          <div class="page-intro"><div><span class="section-kicker">AUDIT & DIAGNOSTICS</span><h1>گزارش فعالیت</h1><p>رویدادهای اخیر، نتیجه‌ی APIها و خطاهای ثبت‌شده در فایل گزارش.</p></div><button class="button button-secondary" id="refreshLogs">↻ تازه‌سازی گزارش‌ها</button></div>
+          <div class="activity-grid"><div class="panel glass-card"><div class="panel-header"><div><span class="panel-kicker">LIVE ACTIVITY</span><h3>رویدادهای این اجرا</h3></div><span class="mini-badge">SESSION</span></div><div id="activityList" class="activity-list"><div class="empty-state">هنوز رویدادی ثبت نشده است.</div></div></div><div class="panel glass-card disk-log-panel"><div class="panel-header"><div><span class="panel-kicker">DIAGNOSTICS</span><h3>گزارش فنی امروز</h3></div><span class="mini-badge">LOG FILE</span></div><pre id="diskLogs" class="disk-logs">گزارش‌ها پس از بارگذاری نمایش داده می‌شوند.</pre><button class="button button-secondary" id="copyLogs">▣ کپی گزارش‌ها</button></div></div>
+        </section>
+        <footer class="app-footer"><span>© NODEFORGE / UNIVERSAL CONFIG STUDIO · v6.1.0</span><span><i class="footer-dot"></i> پردازش مستقل در مرورگر · Desktop / Tablet / Mobile</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobileScrim"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+        <dialog id="resultDialog" class="modal-dialog detail-dialog"><form method="dialog"><div class="modal-head"><div><span class="panel-kicker">CONFIG INSPECTOR</span><h3 id="resultDialogTitle">جزئیات کانفیگ</h3></div><button class="icon-button" aria-label="بستن">×</button></div><div class="detail-actions"><button type="button" class="button button-secondary button-small" id="copyOriginalDetail">کپی لینک اصلی</button><button type="button" class="button button-primary button-small" id="copyRenamedDetail">کپی لینک خروجی</button></div><pre id="resultDetails" class="detail-json" dir="ltr"></pre></form></dialog>
+
+      
+
+<dialog id="urlDialog" class="modal"><form method="dialog" id="urlForm"><div class="modal-header"><div><span class="section-kicker">REMOTE SUBSCRIPTION</span><h3>دریافت سابسکریپشن</h3></div><button class="icon-button" value="cancel" aria-label="بستن">×</button></div><p class="helper-text">آدرس HTTP یا HTTPS را وارد کن. پاسخ پس از دریافت در ورودی قرار می‌گیرد.</p><label class="field"><span>Subscription URL</span><input id="subscriptionUrl" placeholder="https://example.com/sub/…" dir="ltr" required></label><div class="modal-actions"><button class="button button-secondary" value="cancel">انصراف</button><button class="button button-primary" id="fetchSubscriptionConfirm" type="button">دریافت محتوا ↗</button></div></form></dialog>
+</body>
+</html>

@@ -2,6 +2,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const TOKEN = window.APP_SESSION_TOKEN || '';
+  const STATIC_MODE = window.NODEFORGE_STATIC_MODE === true || !TOKEN || TOKEN === '__APP_TOKEN__';
   const PAGE_NAMES = { overview: 'نمای کلی و آمار', workbench: 'میزکار اصلی', github: 'انتشار در GitHub', settings: 'تنظیمات', activity: 'گزارش فعالیت' };
   const DEFAULTS = {
     prefix: 'Node-', start_num: 0, timestamp_enabled: false, timestamp_format: '%Y%m%d_%H%M%S',
@@ -26,6 +27,12 @@
   let toastId = 0;
 
   async function api(path, payload) {
+    if (STATIC_MODE) {
+      if (!window.NodeForgeStatic) throw new Error('موتور مستقل GitHub Pages بارگذاری نشده است. فایل‌های static-engine.js و nodeforge-worker.js را بررسی کن.');
+      const result = await window.NodeForgeStatic.api(path, payload);
+      if (result?.ok === false) throw new Error(result.error || result.message || 'درخواست ناموفق بود.');
+      return result;
+    }
     const opts = { method: payload === undefined ? 'GET' : 'POST', cache: 'no-store', headers: { 'Accept': 'application/json', 'X-App-Token': TOKEN } };
     if (payload !== undefined) {
       opts.headers['Content-Type'] = 'application/json';
@@ -83,12 +90,21 @@
 
   function fieldBool(id, fallback = false) { return $(id) ? $(id).checked : fallback; }
   function fieldValue(id, fallback = '') { return $(id) ? $(id).value : fallback; }
+  function timestampFormatValue() {
+    const selected = fieldValue('optTimestampFormat', currentSettings.timestamp_format || '%Y%m%d_%H%M%S');
+    return selected === 'custom' ? (fieldValue('optTimestampCustom', currentSettings.timestamp_custom || '%Y%m%d_%H%M%S').trim() || '%Y%m%d_%H%M%S') : selected;
+  }
+  function updateTimestampFormatUI() {
+    const custom = $('optTimestampFormat')?.value === 'custom';
+    const field = $('optTimestampCustomWrap');
+    if (field) field.classList.toggle('visible', custom);
+  }
   function getOptions(fromQuick = false) {
     const opts = { ...currentSettings };
     opts.prefix = fromQuick ? fieldValue('quickPrefix', currentSettings.prefix) : fieldValue('optPrefix', fieldValue('setPrefix', currentSettings.prefix));
     opts.start_num = Math.max(0, parseInt(fromQuick ? currentSettings.start_num : fieldValue('optStart', currentSettings.start_num), 10) || 0);
     opts.timestamp_enabled = fromQuick ? Boolean(currentSettings.timestamp_enabled) : fieldBool('optTimestamp', currentSettings.timestamp_enabled);
-    opts.timestamp_format = fieldValue('optTimestampFormat', currentSettings.timestamp_format) || currentSettings.timestamp_format;
+    opts.timestamp_format = timestampFormatValue();
     opts.flag_enabled = fromQuick ? fieldBool('quickFlags', currentSettings.flag_enabled) : fieldBool('optFlags', currentSettings.flag_enabled);
     opts.unknown_flag_enabled = fromQuick ? fieldBool('setPirate', currentSettings.unknown_flag_enabled) : fieldBool('optPirate', currentSettings.unknown_flag_enabled);
     opts.preserve_country = fromQuick ? Boolean(currentSettings.preserve_country) : fieldBool('optPreserve', currentSettings.preserve_country);
@@ -108,7 +124,12 @@
     const setCheck = (id, value) => { if ($(id)) $(id).checked = Boolean(value); };
     setVal('quickPrefix', currentSettings.prefix); setCheck('quickFlags', currentSettings.flag_enabled);
     setVal('optPrefix', currentSettings.prefix); setVal('optStart', currentSettings.start_num);
-    setCheck('optTimestamp', currentSettings.timestamp_enabled); setVal('optTimestampFormat', currentSettings.timestamp_format);
+    setCheck('optTimestamp', currentSettings.timestamp_enabled);
+    const timestampChoices = Array.from($('optTimestampFormat')?.options || []).map(option => option.value);
+    const formatKnown = timestampChoices.includes(currentSettings.timestamp_format);
+    setVal('optTimestampFormat', formatKnown ? currentSettings.timestamp_format : 'custom');
+    setVal('optTimestampCustom', formatKnown ? (currentSettings.timestamp_custom || '%Y%m%d_%H%M%S') : currentSettings.timestamp_format);
+    updateTimestampFormatUI();
     setCheck('optFlags', currentSettings.flag_enabled); setCheck('optPirate', currentSettings.unknown_flag_enabled);
     setCheck('optPreserve', currentSettings.preserve_country); setCheck('optDuplicates', currentSettings.remove_duplicates);
     setVal('optProtocol', currentSettings.filter_protocol); setVal('optSort', currentSettings.sort_by); setVal('optThreads', currentSettings.max_threads);
@@ -125,7 +146,8 @@
     out.prefix = fieldValue('setPrefix', fieldValue('optPrefix', currentSettings.prefix));
     out.start_num = Math.max(0, parseInt(fieldValue('setStart', currentSettings.start_num), 10) || 0);
     out.timestamp_enabled = fieldBool('optTimestamp', currentSettings.timestamp_enabled);
-    out.timestamp_format = fieldValue('optTimestampFormat', currentSettings.timestamp_format);
+    out.timestamp_format = timestampFormatValue();
+    if ($('optTimestampFormat')?.value === 'custom') out.timestamp_custom = out.timestamp_format;
     out.flag_enabled = fieldBool('optFlags', currentSettings.flag_enabled);
     out.country_position = document.querySelector('input[name="countryPosition"]:checked')?.value || currentSettings.country_position;
     out.filter_protocol = fieldValue('optProtocol', currentSettings.filter_protocol);
@@ -143,7 +165,7 @@
     out.github_branch = fieldValue('ghBranch', currentSettings.github_branch).trim();
     out.upload_mode = fieldValue('ghMode', currentSettings.upload_mode);
     out.remember_token = fieldBool('ghRemember', currentSettings.remember_token);
-    if (includeToken) out.github_token = fieldValue('ghToken', currentSettings.github_token).trim();
+    if (includeToken) out.github_token = (fieldValue('quickGhToken', '').trim() || fieldValue('ghToken', '').trim() || String(currentSettings.github_token || '').trim());
     else if (!out.remember_token) out.github_token = '';
     return out;
   }
@@ -405,7 +427,7 @@
         // Refresh settings only during initial load, to avoid overwriting edits while the user is typing.
         if (!window.__initialSettingsLoaded) { populateSettingsForm(data.settings); window.__initialSettingsLoaded = true; }
         currentSettings = { ...currentSettings, ...data.settings };
-        $('connectionLabel').textContent = 'اتصال محلی برقرار است';
+        $('connectionLabel').textContent = STATIC_MODE ? 'موتور مستقل مرورگر فعال است · GitHub Pages' : 'اتصال محلی برقرار است';
       }
     } catch (error) { $('connectionLabel').textContent = 'اتصال دوباره لازم است'; console.error(error); }
     finally { pollBusy = false; }
@@ -451,7 +473,7 @@
       toast(res.message); $('quickPublishStatus').classList.remove('busy'); $('quickPublishStatus').innerHTML = '<i></i> آپلود موفق';
       $('quickPublishHint').textContent = res.message;
       $('githubNotice').innerHTML = `<span>✓</span><div><b>انتشار موفق</b><p>${escapeHtml(res.message)}</p></div>`;
-    } catch (error) { $('quickPublishStatus').classList.remove('busy'); $('quickPublishStatus').innerHTML = '<i></i> آپلود ناموفق'; $('quickPublishHint').textContent = error.message; toast(error.message, 'error'); }
+    } catch (error) { $('quickPublishStatus').classList.remove('busy'); $('quickPublishStatus').innerHTML = '<i></i> آپلود ناموفق'; $('quickPublishHint').textContent = error.message; $('githubNotice').innerHTML = `<span>!</span><div><b>انتشار تأیید نشد</b><p>${escapeHtml(error.message)}</p></div>`; toast(error.message, 'error', 8500); }
     finally { btn.disabled = false; btn.textContent = original; }
   }
 
@@ -471,6 +493,8 @@
   }
 
   function bindEvents() {
+    $('optTimestampFormat')?.addEventListener('change', updateTimestampFormatUI);
+    $('optTimestampCustom')?.addEventListener('input', () => { if ($('optTimestampFormat').value === 'custom') currentSettings.timestamp_custom = $('optTimestampCustom').value; });
     document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => goToPage(button.dataset.page)));
     document.querySelectorAll('[data-goto]').forEach(button => button.addEventListener('click', () => goToPage(button.dataset.goto)));
     $('menuToggle').addEventListener('click', () => { $('sidebar').classList.add('open'); $('mobileScrim').classList.add('visible'); });
@@ -538,9 +562,15 @@
     $('resultsPrev').addEventListener('click', () => { if (resultPage > 1) { resultPage--; refreshResults(); } }); $('resultsNext').addEventListener('click', () => { if (resultPage < resultPages) { resultPage++; refreshResults(); } });
     $('exportRows').addEventListener('click', async () => {
       try {
-        const response = await fetch('/api/export-results.csv', { headers: { 'X-App-Token': TOKEN, 'Accept': 'text/csv' }, cache: 'no-store' });
-        if (!response.ok) { let message = `HTTP ${response.status}`; try { message = (await response.json()).error || message; } catch (_) {} throw new Error(message); }
-        const blob = await response.blob(); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'config-results.csv'; document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1500); toast('خروجی CSV کامل آماده شد.');
+        if (STATIC_MODE) {
+          const data = await api('/api/export-results.csv');
+          downloadBlob('nodeforge-results.csv', data.csv || '', 'text/csv;charset=utf-8');
+        } else {
+          const response = await fetch('/api/export-results.csv', { headers: { 'X-App-Token': TOKEN, 'Accept': 'text/csv' }, cache: 'no-store' });
+          if (!response.ok) { let message = `HTTP ${response.status}`; try { message = (await response.json()).error || message; } catch (_) {} throw new Error(message); }
+          const blob = await response.blob(); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'nodeforge-results.csv'; document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        toast('خروجی CSV کامل آماده شد.');
       } catch (error) { toast(`خروجی جدول ناموفق بود: ${error.message}`, 'error'); }
     });
     $('copyOriginalDetail').addEventListener('click', () => copyText(detailOriginal, 'لینک اصلی کپی شد.'));
@@ -603,7 +633,7 @@
     try {
       const data = await api('/api/state');
       populateSettingsForm(data.settings || DEFAULTS); window.__initialSettingsLoaded = true;
-      applyJob(data.job || {}); $('connectionLabel').textContent = 'اتصال محلی برقرار است';
+      applyJob(data.job || {}); $('connectionLabel').textContent = STATIC_MODE ? 'موتور مستقل مرورگر فعال است · GitHub Pages' : 'اتصال محلی برقرار است';
       $('quickInput').value = $('mainInput').value; updateInputCount();
       await refreshLogs();
     } catch (error) { toast(`برقراری ارتباط با هسته برنامه ناموفق بود: ${error.message}`, 'error', 8000); $('connectionLabel').textContent = 'نیاز به اتصال'; }
