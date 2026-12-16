@@ -7,6 +7,8 @@ on:
       - "index.html"
       - "docs/**"
       - "assets/**"
+      - "web/**"
+      - "country_names.json"
       - ".nojekyll"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -37,6 +39,14 @@ jobs:
           test -s docs/index.html
           test -s assets/nodeforge-logo.svg
           test -s assets/nodeforge-hero.png
+          test -s web/app.js
+          test -s web/static-engine.js
+          test -s web/nodeforge-worker.js
+          test -s web/country_names.json
+          test -s docs/app.js
+          test -s docs/static-engine.js
+          test -s docs/nodeforge-worker.js
+          test -s docs/country_names.json
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

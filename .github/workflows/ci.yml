@@ -36,3 +36,10 @@ jobs:
         run: python -m compileall -q app.py launcher_desktop.py launcher_web.py tests
       - name: Run offline test suite
         run: python tests/test_smoke.py
+      - name: Test GitHub Pages browser runtime
+        run: node tests/test_browser_runtime.cjs
+      - name: Validate browser runtime syntax
+        run: |
+          node --check web/app.js
+          node --check web/static-engine.js
+          node --check web/nodeforge-worker.js

@@ -33,6 +33,7 @@ jobs:
         run: |
           python -m compileall -q app.py launcher_desktop.py launcher_web.py tests
           python tests/test_smoke.py
+          node tests/test_browser_runtime.cjs
       - name: Bump patch version
         id: version
         run: |
@@ -50,6 +51,7 @@ jobs:
         run: |
           python -m compileall -q app.py
           python tests/test_smoke.py
+          node tests/test_browser_runtime.cjs
       - name: Commit version and create tag
         env:
           VERSION: ${{ steps.version.outputs.version }}
