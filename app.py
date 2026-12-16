@@ -33,7 +33,7 @@ from urllib.parse import quote, unquote, urlsplit, parse_qs, parse_qsl, urlencod
 from urllib.request import Request, urlopen
 
 APP_NAME = "NodeForge — Universal Config Studio"
-VERSION = "6.1.0"
+VERSION = "6.1.1"
 # PyInstaller one-file builds unpack immutable web/assets into _MEIPASS. User data
 # remains beside the executable, never inside the temporary extraction directory.
 RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
