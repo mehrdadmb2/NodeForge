@@ -1,4 +1,0 @@
-2026-12-16 19:41:41,012 | INFO | Application started on localhost port 50293.
-2026-12-16 19:42:25,786 | INFO | Processing 240 configuration(s).
-2026-12-16 19:42:27,016 | INFO | Job finished: total=240 renamed=240 failed=0 duplicates=0 unknown=67
-2026-12-16 19:42:45,373 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 3dd6dcd)

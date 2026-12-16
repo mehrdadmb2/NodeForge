@@ -1,4 +1,0 @@
-2026-10-27 17:58:44,441 | INFO | Application started on localhost port 49298.
-2026-10-27 17:59:18,808 | INFO | Processing 241 configuration(s).
-2026-10-27 17:59:19,302 | INFO | Job finished: total=241 renamed=241 failed=0 duplicates=0 unknown=11
-2026-10-27 17:59:37,020 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 5d4836b)

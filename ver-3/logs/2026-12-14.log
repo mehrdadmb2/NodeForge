@@ -1,8 +1,0 @@
-2026-12-14 15:42:11,448 | INFO | Application started on localhost port 52590.
-2026-12-14 15:42:20,284 | INFO | Processing 170 configuration(s).
-2026-12-14 15:42:20,981 | INFO | Job finished: total=170 renamed=170 failed=0 duplicates=0 unknown=6
-2026-12-14 15:42:27,752 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 9f0a04a)
-2026-12-14 17:46:58,592 | INFO | Application started on localhost port 50140.
-2026-12-14 17:47:13,810 | INFO | Processing 148 configuration(s).
-2026-12-14 17:47:14,759 | INFO | Job finished: total=148 renamed=148 failed=0 duplicates=0 unknown=22
-2026-12-14 17:47:25,474 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 346e04c)
