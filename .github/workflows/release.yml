@@ -1,0 +1,149 @@
+name: NodeForge — Build and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nodeforge-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version-and-test:
+    name: Validate and version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and test current source
+        run: |
+          python -m compileall -q app.py launcher_desktop.py launcher_web.py tests
+          python tests/test_smoke.py
+      - name: Bump patch version
+        id: version
+        run: |
+          CURRENT="$(cat VERSION)"
+          if git rev-parse -q --verify "refs/tags/v${CURRENT}" >/dev/null; then
+            VERSION="$(python scripts/bump_version.py)"
+          else
+            VERSION="${CURRENT}"
+          fi
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Release version: ${TAG}"
+      - name: Verify bumped source
+        run: |
+          python -m compileall -q app.py
+          python tests/test_smoke.py
+      - name: Commit version and create tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION app.py
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): ${TAG} [skip ci]"
+          fi
+          git tag -a "${TAG}" -m "NodeForge ${TAG}"
+          git push origin HEAD:main
+          git push origin "${TAG}"
+
+  build-windows:
+    name: Build Windows one-file executables
+    needs: version-and-test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout versioned source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version-and-test.outputs.tag }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+          cache: pip
+      - name: Install packaging dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller pywebview
+      - name: Build desktop-window executable
+        shell: pwsh
+        run: |
+          $v = "${{ needs.version-and-test.outputs.version }}"
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "NodeForge-Desktop-v$v" `
+            --icon "assets\\favicon.ico" `
+            --add-data "web;web" `
+            --add-data "assets;assets" `
+            --add-data "country_names.json;." `
+            --collect-all webview `
+            launcher_desktop.py
+      - name: Build browser executable
+        shell: pwsh
+        run: |
+          $v = "${{ needs.version-and-test.outputs.version }}"
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "NodeForge-Web-v$v" `
+            --icon "assets\\favicon.ico" `
+            --add-data "web;web" `
+            --add-data "assets;assets" `
+            --add-data "country_names.json;." `
+            launcher_web.py
+      - name: Package Python, HTML UI and source
+        shell: pwsh
+        run: |
+          $v = "${{ needs.version-and-test.outputs.version }}"
+          New-Item -ItemType Directory -Force dist\release | Out-Null
+          Copy-Item "dist\NodeForge-Desktop-v$v.exe" "dist\release\"
+          Copy-Item "dist\NodeForge-Web-v$v.exe" "dist\release\"
+          Copy-Item "app.py" "dist\release\NodeForge-Python-v$v.py"
+          Copy-Item "VERSION" "dist\release\"
+          Copy-Item "README.md","README_FA.md","CHANGELOG.md","LICENSE","config.example.json" "dist\release\"
+          Compress-Archive -Path web,assets,country_names.json -DestinationPath "dist\release\NodeForge-HTML-UI-v$v.zip" -Force
+          Compress-Archive -Path app.py,launcher_web.py,web,assets,country_names.json,config.example.json,README.md,README_FA.md -DestinationPath "dist\release\NodeForge-Python-Bundle-v$v.zip" -Force
+          git archive --format=zip --output="dist\release\NodeForge-Source-v$v.zip" HEAD
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NodeForge-Windows-${{ needs.version-and-test.outputs.version }}
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version-and-test.outputs.tag }}
+          name: NodeForge ${{ needs.version-and-test.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/release/NodeForge-Desktop-v${{ needs.version-and-test.outputs.version }}.exe
+            dist/release/NodeForge-Web-v${{ needs.version-and-test.outputs.version }}.exe
+            dist/release/NodeForge-Python-v${{ needs.version-and-test.outputs.version }}.py
+            dist/release/NodeForge-HTML-UI-v${{ needs.version-and-test.outputs.version }}.zip
+            dist/release/NodeForge-Python-Bundle-v${{ needs.version-and-test.outputs.version }}.zip
+            dist/release/NodeForge-Source-v${{ needs.version-and-test.outputs.version }}.zip
+            dist/release/README.md
+            dist/release/README_FA.md
+            dist/release/CHANGELOG.md
+            dist/release/LICENSE
+            dist/release/config.example.json
