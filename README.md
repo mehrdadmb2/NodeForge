@@ -32,3 +32,5 @@ Never commit `config.json`, `geo_cache.json`, logs, credentials, subscription co
 
 ### GeoIP privacy default (v6.0.1)
 GeoIP country resolution is disabled by default. It runs only after the user enables it; without GeoIP, existing country labels may be preserved but no remote lookup is made and no unresolved-country count is generated.
+
+\n## GitHub Pages\n\nThe repository now includes a valid static Pages entry point at both `/index.html` (repository root) and `/docs/index.html`. Both locations contain the same landing/download portal and use relative asset paths. The `pages.yml` workflow deploys the repository using GitHub Actions. In **Settings → Pages**, set **Source** to **GitHub Actions**.\n\nGitHub Pages cannot host the Python engine or its local HTTP API. The Pages site is therefore a static landing and download portal; the interactive workbench runs locally through `app.py` or the Windows executable.\n
