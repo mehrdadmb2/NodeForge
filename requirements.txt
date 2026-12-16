@@ -1,0 +1,1 @@
+# No mandatory third-party packages; NodeForge core uses the Python standard library.

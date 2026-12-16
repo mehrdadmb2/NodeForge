@@ -1,0 +1,2 @@
+# Optional desktop shell (uses the system Microsoft Edge WebView2 Runtime on Windows).
+pywebview>=5.0
