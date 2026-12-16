@@ -1,0 +1,4 @@
+2026-10-26 15:16:34,610 | INFO | Application started on localhost port 63962.
+2026-10-26 15:16:53,289 | INFO | Processing 134 configuration(s).
+2026-10-26 15:16:55,260 | INFO | Job finished: total=134 renamed=134 failed=0 duplicates=0 unknown=8
+2026-10-26 15:17:10,816 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 1ffc8c6)

@@ -1,0 +1,4 @@
+2026-11-27 09:26:09,587 | INFO | Application started on localhost port 60081.
+2026-11-27 09:26:26,006 | INFO | Processing 288 configuration(s).
+2026-11-27 09:26:26,701 | INFO | Job finished: total=288 renamed=288 failed=0 duplicates=0 unknown=6
+2026-11-27 09:26:35,641 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 415d32b)

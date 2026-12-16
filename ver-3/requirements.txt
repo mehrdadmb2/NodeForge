@@ -1,0 +1,2 @@
+# No mandatory third-party packages. Python 3.10+ standard library is sufficient.
+# Optional dedicated desktop window: py -3 -m pip install pywebview

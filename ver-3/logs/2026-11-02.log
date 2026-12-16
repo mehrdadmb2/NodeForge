@@ -1,0 +1,5 @@
+2026-11-02 18:49:32,494 | INFO | Application started on localhost port 58988.
+2026-11-02 18:49:49,137 | INFO | Processing 87 configuration(s).
+2026-11-02 18:49:49,874 | INFO | Job finished: total=87 renamed=87 failed=0 duplicates=0 unknown=6
+2026-11-02 18:50:29,017 | ERROR | GitHub API returned HTTP 0: The read operation timed out
+2026-11-02 18:50:48,424 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit 4de5a3a)

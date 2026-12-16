@@ -1,0 +1,6 @@
+2026-10-25 18:52:48,900 | INFO | Application started on localhost port 64844.
+2026-10-25 18:53:37,463 | INFO | Settings saved.
+2026-10-25 18:54:37,534 | INFO | Settings saved.
+2026-10-25 18:55:08,412 | INFO | Processing 83 configuration(s).
+2026-10-25 18:55:09,226 | INFO | Job finished: total=83 renamed=83 failed=0 duplicates=0 unknown=15
+2026-10-25 18:56:03,610 | INFO | Upload successful — mehrdadmb2/V2ray_Sub/Mix.txt (commit db25290)
